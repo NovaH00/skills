@@ -1,0 +1,16 @@
+% Example standalone table included via \input{tables/example_results_table}
+\begin{table}[t]
+    \centering
+    \caption{Performance comparison on benchmark evaluations. Best results in bold.}
+    \label{tab:main_results}
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Method} & \textbf{Acc. (\%)} & \textbf{F1 (\%)} & \textbf{Lat. (ms)} & \textbf{Mem. (MB)} \\
+        \midrule
+        Baseline~\cite{he2016deep} & 78.40 & 77.90 & 14.2 & 512 \\
+        Ours & \textbf{83.10} & \textbf{82.65} & \textbf{11.8} & \textbf{384} \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}

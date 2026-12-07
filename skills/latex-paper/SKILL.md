@@ -93,11 +93,11 @@ make watch
 
 Under the hood, `latexmk` uses:
 ```bash
-latexmk -pdf -synctex=1 -interaction=nonstopmode \
-    -auxdir=outputs/intermediate \
-    -outdir=outputs/final \
-    main.tex
+latexmk -pdf -auxdir=outputs/intermediate -outdir=outputs/final -synctex=1 -interaction=nonstopmode main.tex
+mv -f outputs/final/main.synctex.gz outputs/intermediate/ 2>/dev/null || true
 ```
+
+Moving `main.synctex.gz` into `outputs/intermediate/` keeps `outputs/final/` strictly limited to final deliverables (`main.pdf`, `main.docx`, `main.html`).
 
 ### Exporting to Word (`.docx`) via `pandoc`
 When submitting to venues, co-authors, or reviewers that require Word documents, export the LaTeX source to `outputs/final/main.docx` using `pandoc` with citation processing:
@@ -141,8 +141,8 @@ pandoc main.tex \
 ```
 
 ### Cleaning Artifacts
-- `make clean`: Removes only intermediate build artifacts (`outputs/intermediate/`), preserving finalized exports.
-- `make distclean`: Removes all generated outputs (`outputs/`), resetting the workspace.
+- `make clean`: Uses `latexmk -c` and removes `outputs/intermediate/`, preserving finalized exports in `outputs/final/`.
+- `make distclean`: Uses `latexmk -C` and removes all generated outputs (`outputs/`), resetting the workspace.
 
 #### Best Practices for Clean Document Conversion
 1. Keep modular sections included via `\input{sections/...}`. Pandoc parses `\input` statements automatically.
@@ -182,7 +182,7 @@ Never copy plots or tables manually into `paper/` without recording their origin
 
 ### Managing Runs with `sync_runs.py`
 
-The skill provides the `sync_runs.py` utility in `scripts/sync_runs.py` (written using only Python standard library `json`).
+The skill provides the `sync_runs.py` utility in `templates/scripts/sync_runs.py` (copied to `paper/scripts/sync_runs.py`, written using only Python standard library `json`).
 
 #### 1. Import Run Artifacts
 Copy figures or tables from an experiment directory and log them into `runs.json`:
@@ -275,6 +275,8 @@ Always place a non-breaking space (`~`) before citations and cross-references to
 - Strictly prohibit vertical lines (`|`).
 - Use the `booktabs` package (`\toprule`, `\midrule`, `\bottomrule`).
 - Always place the table caption **above** the table.
+- Store auto-generated or complex tables as standalone files under `tables/` (e.g., `tables/example_results_table.tex`) and include them with `\input{tables/...}`.
+- Wrap wide tables in `\resizebox{\columnwidth}{!}{% ... }` so they fit two-column layouts without overflowing column margins.
 - Center numeric columns and align decimal points where appropriate.
 
 ```latex
@@ -282,14 +284,16 @@ Always place a non-breaking space (`~`) before citations and cross-references to
     \centering
     \caption{Classification accuracy across benchmark datasets. Best results in bold.}
     \label{tab:results}
+    \resizebox{\columnwidth}{!}{%
     \begin{tabular}{lccc}
         \toprule
-        Model & Dataset A & Dataset B & Latency (ms) \\
+        \textbf{Model} & \textbf{Dataset A} & \textbf{Dataset B} & \textbf{Latency (ms)} \\
         \midrule
         Baseline & 82.4 & 76.1 & 14.2 \\
         Ours     & \textbf{87.9} & \textbf{81.3} & \textbf{11.8} \\
         \bottomrule
-    \end{tabular}
+    \end{tabular}%
+    }
 \end{table}
 ```
 

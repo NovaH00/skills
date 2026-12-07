@@ -60,12 +60,11 @@ def save_runs_manifest(manifest_path: Path, data: dict[str, Any]) -> None:
 def get_paper_root() -> Path:
     """Locate the paper directory from current working tree."""
     cwd = Path.cwd()
+    if (cwd / "runs.json").is_file() or (cwd / "main.tex").is_file():
+        return cwd
     if (cwd / "paper").is_dir():
         return cwd / "paper"
-    if (cwd / "main.tex").is_file():
-        return cwd
-    # Default to ./paper
-    return cwd / "paper"
+    return cwd
 
 
 def cmd_import(args: argparse.Namespace) -> int:
